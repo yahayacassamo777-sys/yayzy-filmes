@@ -1,4 +1,5 @@
 package com.yayzy.filmes;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -6,14 +7,15 @@ import android.os.Bundle;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.webkit.WebViewAssetLoader;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Activity {
   private WebView webView;
   private ValueCallback<Uri[]> filePathCallback;
   private static final int REQ_FILE = 1001;
@@ -23,6 +25,7 @@ public class MainActivity extends AppCompatActivity {
     super.onCreate(savedInstanceState);
     webView = new WebView(this);
     setContentView(webView);
+
     WebSettings s = webView.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
@@ -31,15 +34,7 @@ public class MainActivity extends AppCompatActivity {
     s.setAllowContentAccess(true);
     s.setMediaPlaybackRequiresUserGesture(false);
 
-    final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-        .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
-        .build();
-
     webView.setWebViewClient(new WebViewClient() {
-      @Override
-      public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-        return loader.shouldInterceptRequest(r.getUrl());
-      }
       @Override
       public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         String u = r.getUrl().toString();
@@ -60,7 +55,20 @@ public class MainActivity extends AppCompatActivity {
         catch (Exception e) { filePathCallback = null; return false; }
       }
     });
-    webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+
+    webView.loadDataWithBaseURL("https://yayzy.local/", readHtml(), "text/html", "UTF-8", "https://yayzy.local/");
+  }
+
+  private String readHtml() {
+    StringBuilder sb = new StringBuilder();
+    try (InputStream is = getAssets().open("index.html");
+         BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+      String line;
+      while ((line = br.readLine()) != null) sb.append(line).append('\n');
+    } catch (Exception e) {
+      return "<html><body style='background:#111;color:#fff;padding:20px'>Erro ao abrir index.html</body></html>";
+    }
+    return sb.toString();
   }
 
   @Override
