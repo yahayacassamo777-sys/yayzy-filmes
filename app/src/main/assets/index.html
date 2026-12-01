@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YAYZY Filmes — Offline-First</title>
+<style>
+:root{--bg:#090b10;--card:#141824;--card2:#1c2233;--accent:#e50914;--gold:#f5b942;--green:#16a34a;--blue:#2563eb;--text:#f3f4f6;--muted:#9ca3af;--border:#273047}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh}
+.hidden{display:none!important}
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top,#241019 0%,#090b10 68%)}
+.login-box{width:100%;max-width:400px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px;box-shadow:0 22px 50px rgba(0,0,0,.65)}
+.brand{text-align:center;font-size:30px;font-weight:900;letter-spacing:2px;color:var(--accent)}
+.brand small{display:block;color:var(--text);font-size:13px;letter-spacing:1.5px;margin-top:2px;font-weight:700}
+.subtitle{text-align:center;color:var(--muted);font-size:12px;margin:8px 0 18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tab-btn{padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--muted);font-weight:700;cursor:pointer}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-weight:600}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:#0e121c;color:var(--text);font-size:14px;outline:none}
+input:focus,select:focus{border-color:var(--accent)}
+.btn{width:100%;padding:12px 14px;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;margin-top:12px}
+.btn-primary{background:var(--accent);color:#fff}.btn-gold{background:var(--gold);color:#111}.btn-green{background:var(--green);color:#fff}.btn-blue{background:var(--blue);color:#fff}.btn-dark{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+.error-msg{color:#ff6b6b;font-size:13px;margin-top:10px;text-align:center}
+header{position:sticky;top:0;z-index:25;background:rgba(9,11,16,.96);border-bottom:1px solid var(--border);padding:12px 16px}
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo-sm{font-size:22px;font-weight:900;color:var(--accent);letter-spacing:1.5px}
+.badge{font-size:10px;font-weight:800;padding:3px 7px;border-radius:99px;margin-left:5px;vertical-align:middle}
+.badge-owner{background:var(--gold);color:#111}.badge-net{background:#1f2937;color:#34d399;border:1px solid #065f46}.badge-net.off{color:#fbbf24;border-color:#92400e}
+.header-actions{display:flex;gap:6px}
+.btn-sm{padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+.btn-sm.vip{background:var(--gold);color:#111;border-color:var(--gold)}
+.search-wrap{margin-top:10px;position:relative}
+.search-wrap input{padding-left:36px;border-radius:99px;background:var(--card)}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none}
+.chip{white-space:nowrap;padding:7px 14px;border-radius:99px;background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{padding:14px 16px 80px;max-width:1150px;margin:0 auto}
+.stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.stat-label{font-size:11px;color:var(--muted)}.stat-val{font-size:16px;font-weight:900;margin-top:2px}
+.owner-panel{background:#17140d;border:1px solid #6e5519;border-radius:14px;padding:16px;margin-bottom:18px}
+.owner-panel h3{color:var(--gold);font-size:15px;margin-bottom:8px}
+.owner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.owner-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #3c2f10}
+.owner-tools button{width:auto;margin-top:0;padding:9px 12px;font-size:12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.section-head h2{font-size:16px}.section-head span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.movie-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;position:relative;display:flex;flex-direction:column}
+.poster{height:190px;display:flex;align-items:flex-end;padding:10px;position:relative;background-size:cover;background-position:center}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.15) 60%)}
+.poster-title{position:relative;z-index:2;font-weight:800;font-size:14px;line-height:1.25;text-shadow:0 2px 6px #000}
+.tag{position:absolute;top:8px;left:8px;z-index:3;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;color:#fff}
+.tag-offline{background:var(--green)}.tag-open{background:var(--blue)}.tag-meta{background:rgba(55,65,81,.9)}
+.del-btn{position:absolute;top:8px;right:8px;z-index:4;background:rgba(229,9,20,.92);color:#fff;border:none;width:26px;height:26px;border-radius:50%;font-weight:900;cursor:pointer}
+.movie-info{padding:10px}.movie-meta{font-size:11px;color:var(--muted)}
+.load-more-wrap{text-align:center;margin-top:20px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:14px;z-index:60}
+.modal-box{width:100%;max-width:600px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;max-height:92vh;overflow-y:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.close-btn{background:var(--card2);color:var(--text);border:1px solid var(--border);width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:800}
+video{width:100%;border-radius:10px;background:#000;max-height:55vh}
+.synopsis{font-size:13px;color:#d1d5db;line-height:1.5;margin-top:10px}
+.modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.modal-actions button,.modal-actions label{flex:1;min-width:165px;margin-top:0;text-align:center}
+.pay-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+.pay-num{font-size:19px;font-weight:900;letter-spacing:1px;color:var(--gold)}
+.status-box{margin-top:10px;padding:10px;border-radius:10px;background:#101829;border:1px solid var(--border);font-size:12px;color:#93c5fd}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+</style>
+</head>
+<body>
+<section id="loginScreen" class="login-screen">
+  <div class="login-box">
+    <div class="brand">YAYZY<small>CINEMA OFFLINE-FIRST</small></div>
+    <p class="subtitle">Banco Local (IndexedDB) • Consumo Zero Offline</p>
+    <div class="tabs">
+      <button id="tabClient" class="tab-btn active" onclick="switchLoginTab('client')">Cliente</button>
+      <button id="tabOwner" class="tab-btn" onclick="switchLoginTab('owner')">Modo Dono</button>
+    </div>
+    <div id="clientForm">
+      <label>Nome do Utilizador</label>
+      <input id="clientName" type="text" placeholder="Ex: Avaliador / Estudante" />
+      <button class="btn btn-primary" onclick="loginClient()">Entrar no YAYZY</button>
+    </div>
+    <div id="ownerForm" class="hidden">
+      <label>Palavra-passe do Dono</label>
+      <input id="ownerPass" type="password" placeholder="Digite a palavra-passe" />
+      <button class="btn btn-gold" onclick="loginOwner()">Entrar no Modo Dono</button>
+    </div>
+    <div id="loginError" class="error-msg hidden"></div>
+  </div>
+</section>
+<div id="appScreen" class="hidden">
+  <header>
+    <div class="top-bar">
+      <div><span class="logo-sm">YAYZY</span><span id="ownerBadge" class="badge badge-owner hidden">DONO</span><span id="netBadge" class="badge badge-net">OFFLINE PRONTO</span></div>
+      <div class="header-actions"><button class="btn-sm vip" onclick="openPayModal()">e-Mola / M-Pesa</button><button class="btn-sm" onclick="logout()">Sair</button></div>
+    </div>
+    <div class="search-wrap"><span class="search-icon">&#128269;</span><input id="searchInput" type="search" placeholder="Pesquisar filme, género ou ano..." oninput="resetLimitAndRender()" /></div>
+  </header>
+  <div class="chips" id="categoryChips"></div>
+  <main>
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-label">Catálogo Indexado</div><div class="stat-val" id="statTotal">0</div></div>
+      <div class="stat-card"><div class="stat-label">Vídeos 100% Offline</div><div class="stat-val" id="statOffline" style="color:var(--green)">0</div></div>
+      <div class="stat-card"><div class="stat-label">Armazenamento Local</div><div class="stat-val" id="statStorage">0 MB</div></div>
+      <div class="stat-card"><div class="stat-label">Tempo de Pesquisa</div><div class="stat-val" id="statSpeed">0 ms</div></div>
+    </div>
+    <section id="ownerPanel" class="owner-panel hidden">
+      <h3>Painel do Dono — Gestão & Banco Offline</h3>
+      <div class="owner-grid">
+        <div><label>Título</label><input id="addTitle" type="text" placeholder="Ex: O Grande Desafio" /></div>
+        <div><label>Categoria</label><select id="addCategory"><option>Ação</option><option>Animação</option><option>Comédia</option><option>Ficção</option><option>Drama</option><option>Terror</option><option>Documentário</option></select></div>
+        <div><label>Ano</label><input id="addYear" type="number" value="2026" /></div>
+        <div><label>Duração</label><input id="addDuration" type="text" value="1h 45m" /></div>
+        <div><label>Vídeo .MP4 (Offline Permanente)</label><input id="addVideoFile" type="file" accept="video/*" /></div>
+        <div><label>Capa (Opcional)</label><input id="addPosterFile" type="file" accept="image/*" /></div>
+      </div>
+      <label>Sinopse</label><input id="addSynopsis" type="text" placeholder="Descrição do filme..." />
+      <div class="owner-tools">
+        <button class="btn btn-gold" onclick="addMovieFromOwner()">+ Gravar no Banco Offline</button>
+        <button class="btn btn-blue" onclick="generateBenchmarkCatalog()">Simular +1.000 Filmes</button>
+        <button class="btn btn-dark" onclick="clearBenchmarkCatalog()">Limpar Simulados</button>
+      </div>
+    </section>
+    <div class="section-head"><h2>Catálogo YAYZY</h2><span id="movieCount">0 resultados</span></div>
+    <div id="moviesGrid" class="grid"></div>
+    <div id="emptyState" class="empty hidden">Nenhum filme encontrado.</div>
+    <div id="loadMoreWrap" class="load-more-wrap hidden"><button class="btn btn-dark" style="max-width:260px" onclick="loadMoreMovies()">Carregar mais</button></div>
+  </main>
+</div>
+<div id="playerModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head"><div><h3 id="playerTitle">Filme</h3><div id="playerMeta" style="font-size:12px;color:var(--muted)"></div></div><button class="close-btn" onclick="closePlayer()">X</button></div>
+    <video id="videoPlayer" controls playsinline></video>
+    <div id="playerStatus" class="status-box"></div>
+    <p id="playerSynopsis" class="synopsis"></p>
+    <div class="modal-actions">
+      <button id="btnDownloadOffline" class="btn btn-green hidden" onclick="downloadCurrentToOffline()">Salvar 100% Offline no App</button>
+      <label class="btn btn-blue" style="cursor:pointer">Vincular .MP4 do Celular<input id="attachVideoInput" type="file" accept="video/*" class="hidden" onchange="attachLocalVideoToCurrent(event)" /></label>
+    </div>
+  </div>
+</div>
+<div id="payModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Pagamentos YAYZY</h3><button class="close-btn" onclick="closePayModal()">X</button></div>
+    <p style="font-size:13px;color:var(--muted)">Acesso VIP e pacotes offline via carteiras móveis:</p>
+    <div class="pay-card"><div><div style="font-size:12px;color:var(--muted)">e-Mola (Movitel)</div><div class="pay-num">870563591</div></div><button class="btn-sm" onclick="copyText('870563591','Número e-Mola copiado!')">Copiar</button></div>
+    <div class="pay-card"><div><div style="font-size:12px;color:var(--muted)">M-Pesa (Vodacom)</div><div class="pay-num">851587322</div></div><button class="btn-sm" onclick="copyText('851587322','Número M-Pesa copiado!')">Copiar</button></div>
+    <button class="btn btn-green" onclick="sendProofWhatsApp()">Enviar Comprovativo no WhatsApp</button>
+  </div>
+</div>
+<script>
+const OWNER_PASS="yahayacassamo",DB_NAME="YayzyMonografiaDB",DB_VERSION=1;
+const CATEGORIES=["Todos","Salvos Offline","Ação","Animação","Ficção","Comédia","Drama","Terror","Documentário"];
+const GRADIENTS=["linear-gradient(145deg,#3b0d1e,#121a2f)","linear-gradient(145deg,#0f2b3a,#1d1436)","linear-gradient(145deg,#163020,#111827)","linear-gradient(145deg,#3a230b,#141824)","linear-gradient(145deg,#271545,#0f172a)"];
+const INITIAL_MOVIES=[
+  {id:"open_1",title:"Big Buck Bunny",category:"Animação",year:2008,duration:"10m",synopsis:"Um coelho gigante enfrenta três roedores travessos na floresta. Filme open-source da Blender Foundation.",streamUrl:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",colorIdx:0},
+  {id:"open_2",title:"Sintel",category:"Ação",year:2010,duration:"15m",synopsis:"Uma jovem guerreira atravessa terras geladas em busca do pequeno dragão que salvou.",streamUrl:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",colorIdx:1},
+  {id:"open_3",title:"Tears of Steel",category:"Ficção",year:2012,duration:"12m",synopsis:"Cientistas e guerreiros tentam salvar o mundo de robôs destrutivos usando tecnologia de simulação.",streamUrl:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",colorIdx:2},
+  {id:"open_4",title:"Elephants Dream",category:"Ficção",year:2006,duration:"11m",synopsis:"Dois personagens exploram o interior surreal de uma máquina infinita.",streamUrl:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",colorIdx:3},
+  {id:"open_5",title:"Fuga de Alta Velocidade",category:"Ação",year:2024,duration:"1h 52m",synopsis:"Perseguição intensa otimizada para gravação binária permanente no IndexedDB.",streamUrl:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",colorIdx:4},
+  {id:"open_6",title:"Chamas da Fronteira",category:"Drama",year:2025,duration:"1h 40m",synopsis:"Curta-metragem otimizado para baixo consumo de memória e execução offline no Android.",streamUrl:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",colorIdx:0}
+];
+let db=null,movies=[],offlineVideoIds=new Map(),currentRole=null,selectedCategory="Todos",displayLimit=40,activeMovie=null,activeObjectUrl=null;
+function initDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains("movies"))d.createObjectStore("movies",{keyPath:"id"});if(!d.objectStoreNames.contains("videos"))d.createObjectStore("videos",{keyPath:"id"})};r.onsuccess=e=>{db=e.target.result;res(db)};r.onerror=e=>rej(e.target.error)})}
+function dbGetAll(s){return new Promise((res,rej)=>{const r=db.transaction(s,"readonly").objectStore(s).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
+function dbPut(s,v){return new Promise((res,rej)=>{const t=db.transaction(s,"readwrite");t.objectStore(s).put(v);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+function dbGet(s,id){return new Promise((res,rej)=>{const r=db.transaction(s,"readonly").objectStore(s).get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function dbDelete(s,id){return new Promise((res,rej)=>{const t=db.transaction(s,"readwrite");t.objectStore(s).delete(id);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function loadDatabaseState(){
+  let st=await dbGetAll("movies");
+  if(st.length===0){const t=db.transaction("movies","readwrite");const o=t.objectStore("movies");INITIAL_MOVIES.forEach(m=>o.put(m));await new Promise(r=>t.oncomplete=r);st=[...INITIAL_MOVIES]}
+  movies=st;offlineVideoIds.clear();
+  const t=db.transaction("videos","readonly").objectStore("videos");
+  await new Promise(res=>{const c=t.openCursor();c.onsuccess=e=>{const cur=e.target.result;if(cur){offlineVideoIds.set(cur.key,cur.value.blob?cur.value.blob.size:0);cur.continue()}else res()}});
+  updateStats();
+}
+function updateStats(){
+  document.getElementById("statTotal").textContent=movies.length.toLocaleString("pt-PT");
+  document.getElementById("statOffline").textContent=offlineVideoIds.size;
+  let b=0;offlineVideoIds.forEach(v=>b+=v);
+  document.getElementById("statStorage").textContent=(b/(1024*1024)).toFixed(1)+" MB";
+  const g=document.getElementById("netBadge");
+  if(navigator.onLine){g.textContent="ONLINE • CACHE ATIVO";g.classList.remove("off")}
+  else{g.textContent="100% OFFLINE (0 MB)";g.classList.add("off")}
+}
+window.addEventListener("online",updateStats);window.addEventListener("offline",updateStats);
+function switchLoginTab(tab){
+  document.getElementById("tabClient").classList.toggle("active",tab==="client");
+  document.getElementById("tabOwner").classList.toggle("active",tab==="owner");
+  document.getElementById("clientForm").classList.toggle("hidden",tab!=="client");
+  document.getElementById("ownerForm").classList.toggle("hidden",tab!=="owner");
+  document.getElementById("loginError").classList.add("hidden");
+}
+async function loginClient(){currentRole="client";await enterApp()}
+async function loginOwner(){
+  if(document.getElementById("ownerPass").value!==OWNER_PASS){const e=document.getElementById("loginError");e.textContent="Palavra-passe incorreta.";e.classList.remove("hidden");return}
+  currentRole="owner";await enterApp();
+}
+async function enterApp(){
+  if(!db)await initDB();await loadDatabaseState();
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+  const isO=currentRole==="owner";
+  document.getElementById("ownerBadge").classList.toggle("hidden",!isO);
+  document.getElementById("ownerPanel").classList.toggle("hidden",!isO);
+  renderCategories();renderMovies();
+}
+function logout(){currentRole=null;document.getElementById("ownerPass").value="";document.getElementById("appScreen").classList.add("hidden");document.getElementById("loginScreen").classList.remove("hidden")}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function renderCategories(){
+  const w=document.getElementById("categoryChips");w.innerHTML="";
+  CATEGORIES.forEach(c=>{const b=document.createElement("button");b.className="chip"+(c===selectedCategory?" active":"");b.textContent=c;b.onclick=()=>{selectedCategory=c;displayLimit=40;renderCategories();renderMovies()};w.appendChild(b)});
+}
+function resetLimitAndRender(){displayLimit=40;renderMovies()}
+function loadMoreMovies(){displayLimit+=40;renderMovies()}
+function renderMovies(){
+  const t0=performance.now(),q=document.getElementById("searchInput").value.trim().toLowerCase();
+  const fl=movies.filter(m=>{
+    const off=offlineVideoIds.has(m.id);
+    if(selectedCategory!=="Todos"&&!(selectedCategory==="Salvos Offline"&&off)&&m.category!==selectedCategory)return false;
+    return !q||m.title.toLowerCase().includes(q)||m.category.toLowerCase().includes(q)||String(m.year).includes(q);
+  });
+  fl.sort((a,b)=>(offlineVideoIds.has(b.id)?2:(b.streamUrl?1:0))-(offlineVideoIds.has(a.id)?2:(a.streamUrl?1:0)));
+  document.getElementById("statSpeed").textContent=(performance.now()-t0).toFixed(1)+" ms";
+  document.getElementById("movieCount").textContent=fl.length.toLocaleString("pt-PT")+" filme(s)";
+  const g=document.getElementById("moviesGrid");g.innerHTML="";
+  document.getElementById("emptyState").classList.toggle("hidden",fl.length>0);
+  document.getElementById("loadMoreWrap").classList.toggle("hidden",fl.length<=displayLimit);
+  const f=document.createDocumentFragment();
+  fl.slice(0,displayLimit).forEach(m=>{
+    const off=offlineVideoIds.has(m.id),card=document.createElement("div");
+    card.className="movie-card";card.onclick=()=>openPlayer(m);
+    const st=m.posterDataUrl?`background-image:url('${m.posterDataUrl}')`:`background:${GRADIENTS[(m.colorIdx||0)%GRADIENTS.length]}`;
+    const tag=off?'<span class="tag tag-offline">100% OFFLINE</span>':(m.streamUrl?'<span class="tag tag-open">OPEN MOVIE</span>':'<span class="tag tag-meta">CATÁLOGO</span>');
+    card.innerHTML=`<div class="poster" style="${st}">${tag}${currentRole==="owner"?`<button class="del-btn" onclick="deleteMovie(event,'${m.id}')">X</button>`:""}<div class="poster-title">${esc(m.title)}</div></div><div class="movie-info"><div class="movie-meta">${esc(m.category)} • ${m.year} • ${esc(m.duration||"1h 30m")}</div></div>`;
+    f.appendChild(card);
+  });
+  g.appendChild(f);
+}
+function fileToDataUrl(file){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)})}
+async function addMovieFromOwner(){
+  const title=document.getElementById("addTitle").value.trim();if(!title){alert("Digite o título.");return}
+  const id="own_"+Date.now(),vf=document.getElementById("addVideoFile").files[0],pf=document.getElementById("addPosterFile").files[0];
+  const nm={id,title,category:document.getElementById("addCategory").value,year:Number(document.getElementById("addYear").value)||2026,duration:document.getElementById("addDuration").value.trim()||"1h 40m",synopsis:document.getElementById("addSynopsis").value.trim()||"Filme salvo no banco offline.",posterDataUrl:pf?await fileToDataUrl(pf):null,colorIdx:Math.floor(Math.random()*GRADIENTS.length)};
+  await dbPut("movies",nm);if(vf){await dbPut("videos",{id,blob:vf});offlineVideoIds.set(id,vf.size)}
+  movies.unshift(nm);["addTitle","addSynopsis","addVideoFile","addPosterFile"].forEach(x=>document.getElementById(x).value="");
+  updateStats();renderMovies();alert(vf?"Filme e vídeo gravados 100% offline!":"Filme adicionado ao catálogo!");
+}
+async function deleteMovie(e,id){e.stopPropagation();if(!confirm("Remover este filme?"))return;await dbDelete("movies",id);await dbDelete("videos",id);offlineVideoIds.delete(id);movies=movies.filter(m=>m.id!==id);updateStats();renderMovies()}
+async function generateBenchmarkCatalog(){
+  const p=["Missão","Lenda de","Crónicas de","Sombras em","Horizonte","Guardiões de","Operação","Caminho de","O Segredo de","Noite em"];
+  const s=["Maputo","Matola","Beira","Nampula","Pemba","Inhambane","Zambeze","Limpopo","Índico","Tete","África","Vento Sul","Estrela","Fogo"];
+  const c=["Ação","Animação","Ficção","Comédia","Drama","Terror","Documentário"];
+  const t=db.transaction("movies","readwrite"),o=t.objectStore("movies");
+  for(let i=1;i<=1000;i++)o.put({id:"bench_"+i,title:`${p[i%p.length]} ${s[(i*3)%s.length]} ${i}`,category:c[i%c.length],year:2005+(i%22),duration:`${1+(i%2)}h ${15+(i%40)}m`,synopsis:"Registo indexado para teste de busca YAYZY Offline-First.",isBenchmark:true,colorIdx:i%GRADIENTS.length});
+  await new Promise(r=>t.oncomplete=r);await loadDatabaseState();renderMovies();alert("1.000 filmes indexados no IndexedDB!");
+}
+async function clearBenchmarkCatalog(){
+  const t=db.transaction("movies","readwrite"),o=t.objectStore("movies");
+  movies.filter(m=>m.isBenchmark).forEach(m=>o.delete(m.id));
+  await new Promise(r=>t.oncomplete=r);await loadDatabaseState();renderMovies();alert("Filmes simulados removidos.");
+}
+async function openPlayer(m){
+  activeMovie=m;const v=document.getElementById("videoPlayer"),st=document.getElementById("playerStatus"),dl=document.getElementById("btnDownloadOffline");
+  document.getElementById("playerTitle").textContent=m.title;
+  document.getElementById("playerMeta").textContent=`${m.category} • ${m.year} • ${m.duration||""}`;
+  document.getElementById("playerSynopsis").textContent=m.synopsis||"";
+  if(activeObjectUrl){URL.revokeObjectURL(activeObjectUrl);activeObjectUrl=null}
+  const sv=await dbGet("videos",m.id);
+  if(sv&&sv.blob){activeObjectUrl=URL.createObjectURL(sv.blob);v.src=activeObjectUrl;v.classList.remove("hidden");dl.classList.add("hidden");st.textContent=`MODO 100% OFFLINE — Reproduzindo do IndexedDB (${(sv.blob.size/(1024*1024)).toFixed(1)} MB locais, 0 MB gastos).`}
+  else if(m.streamUrl){v.src=m.streamUrl;v.classList.remove("hidden");dl.classList.remove("hidden");st.textContent="Filme Open-Source. Clique em 'Salvar 100% Offline no App' para guardar no banco local."}
+  else{v.removeAttribute("src");v.load();v.classList.add("hidden");dl.classList.add("hidden");st.textContent="Use 'Vincular .MP4 do Celular' para salvar um vídeo local permanentemente neste filme."}
+  document.getElementById("playerModal").classList.remove("hidden");
+}
+async function downloadCurrentToOffline(){
+  if(!activeMovie||!activeMovie.streamUrl)return;
+  const b=document.getElementById("btnDownloadOffline"),st=document.getElementById("playerStatus");
+  b.disabled=true;b.textContent="Baixando...";st.textContent="A gravar vídeo no IndexedDB...";
+  try{const r=await fetch(activeMovie.streamUrl);if(!r.ok)throw 0;const blob=await r.blob();await dbPut("videos",{id:activeMovie.id,blob});offlineVideoIds.set(activeMovie.id,blob.size);updateStats();renderMovies();b.disabled=false;b.textContent="Salvar 100% Offline no App";await openPlayer(activeMovie);alert("Filme salvo 100% offline!")}
+  catch{b.disabled=false;b.textContent="Salvar 100% Offline no App";st.textContent="Falha ao baixar. Use 'Vincular .MP4 do Celular'."}
+}
+async function attachLocalVideoToCurrent(e){
+  const f=e.target.files[0];if(!f||!activeMovie)return;
+  await dbPut("videos",{id:activeMovie.id,blob:f});offlineVideoIds.set(activeMovie.id,f.size);
+  e.target.value="";updateStats();renderMovies();await openPlayer(activeMovie);alert("Vídeo salvo permanentemente no banco offline!");
+}
+function closePlayer(){const v=document.getElementById("videoPlayer");v.pause();v.removeAttribute("src");if(activeObjectUrl){URL.revokeObjectURL(activeObjectUrl);activeObjectUrl=null}document.getElementById("playerModal").classList.add("hidden")}
+function openPayModal(){document.getElementById("payModal").classList.remove("hidden")}
+function closePayModal(){document.getElementById("payModal").classList.add("hidden")}
+function copyText(t,m){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert(m));else prompt("Copie:",t)}
+function sendProofWhatsApp(){window.open("https://wa.me/258870563591?text="+encodeURIComponent("Olá! Fiz o pagamento para o YAYZY Filmes Offline. Segue o comprovativo:"),"_blank")}
+</script>
+</body>
+</html>
